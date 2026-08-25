@@ -9,20 +9,24 @@ const getProducts = async (req, res) => {
     const { category, subcategory, search } = req.query;
 
     if (getIsConnected()) {
+      // Ensure DB has initial catalog seeded
+      const totalCount = await Product.countDocuments();
+      if (totalCount === 0) {
+        await Product.insertMany(initialProducts);
+      }
+
       let query = {};
-      if (category) query.category = category;
-      if (subcategory) query.subcategory = subcategory;
+      if (category) {
+        query.category = category.toLowerCase();
+      }
+      if (subcategory) {
+        query.subcategory = { $regex: new RegExp(`^${subcategory}$`, 'i') };
+      }
       if (search) {
         query.name = { $regex: search, $options: 'i' };
       }
 
-      let products = await Product.find(query);
-
-      // Auto seed if DB has zero products
-      if (products.length === 0 && !category && !subcategory && !search) {
-        products = await Product.insertMany(initialProducts);
-      }
-
+      const products = await Product.find(query);
       return res.json(products);
     } else {
       // Memory Store Mode
@@ -32,7 +36,9 @@ const getProducts = async (req, res) => {
       }));
 
       if (category) {
-        filtered = filtered.filter((p) => p.category === category);
+        filtered = filtered.filter(
+          (p) => p.category.toLowerCase() === category.toLowerCase()
+        );
       }
       if (subcategory) {
         filtered = filtered.filter(
