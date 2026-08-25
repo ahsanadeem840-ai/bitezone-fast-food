@@ -1,3 +1,5 @@
+# MERN Stack Food Ordering Web Application
+
 # 🍔 BiteZone - Fast Food & Drinks Ordering Web Application
 
 > **"Your Cravings. Our Zone."**
